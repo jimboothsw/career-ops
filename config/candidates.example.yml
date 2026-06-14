@@ -1,0 +1,61 @@
+# Career-Ops — Candidates Input (multi-candidate application engine)
+#
+# Copy this file to config/candidates.yml and edit it, then run:
+#   node generate-applications.mjs            # LLM mode (needs GEMINI_API_KEY)
+#   node generate-applications.mjs --no-llm   # offline deterministic drafts
+#
+# This is a KEY-VALUE list: each top-level key under `candidates:` is a stable
+# candidate id. For every candidate the engine scans the portals in portals.yml,
+# matches the best-fitting roles, and writes a tailored resume + cover letter +
+# outreach (contacto) message per role to output/applications/{id}/{role}/.
+#
+# CV source per candidate (first match wins):
+#   1. inline `cv:` markdown below
+#   2. `cv_file:` path (relative to this file)
+#   3. the project-root cv.md (shared fallback)
+
+candidates:
+  alex-chen:
+    full_name: "Alex Chen"
+    email: "alex@example.com"
+    location: "Austin, TX (remote-friendly)"
+    linkedin: "linkedin.com/in/alexchen"
+    portfolio_url: "https://alexchen.dev"
+    github: "github.com/alexchen"
+    # What to optimize for. Role titles drive both matching and tailoring.
+    target_roles:
+      - "Senior AI Engineer"
+      - "Machine Learning Engineer"
+      - "ML Platform Engineer"
+    # Optional: extra search/match keywords (auto-derived from target_roles if omitted)
+    keywords: ["machine learning", "llm", "mlops", "python", "inference"]
+    # How many matched roles to generate kits for (1-25, default 5)
+    max_roles: 4
+    # Point at the example CV for a runnable demo; replace with your own.
+    cv_file: "../examples/cv-example.md"
+    narrative: "ML platform lead who ships production systems end to end."
+
+  jordan-lee:
+    full_name: "Jordan Lee"
+    email: "jordan@example.com"
+    location: "Remote (EU)"
+    linkedin: "linkedin.com/in/jordanlee"
+    target_roles:
+      - "AI Product Manager"
+      - "Senior Product Manager"
+    keywords: ["product", "ai", "roadmap", "discovery"]
+    max_roles: 3
+    cv: |
+      # CV — Jordan Lee
+
+      ## Professional Summary
+      Product manager with 7 years shipping data and AI products. Led a 0→1
+      ML-powered analytics product to $4M ARR.
+
+      ## Experience
+      ### DataCo — Senior PM (2021–present)
+      - Owned AI roadmap; launched 3 ML features driving 22% retention lift.
+      - Ran discovery with 40+ customers; defined the eval framework for model quality.
+
+      ## Skills
+      Product discovery, roadmapping, SQL, experimentation, LLM product design.
