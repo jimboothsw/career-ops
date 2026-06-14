@@ -65,6 +65,7 @@ AI-powered, CLI-agnostic job search automation: pipeline tracking, offer evaluat
 | `followup-cadence.mjs` | Follow-up cadence calculator (JSON output) |
 | `data/follow-ups.md` | Follow-up history tracker |
 | `scan.mjs` | Zero-token portal scanner — hits Greenhouse/Ashby/Lever APIs directly, zero LLM cost |
+| `generate-applications.mjs` | Multi-candidate engine: candidates in (`config/candidates.yml`) → per-candidate matched roles + tailored resume/cover letter/contacto out (`output/applications/`). LLM-powered (`llm-core.mjs`); `applications-core.mjs` holds the pure matching/prompt logic |
 | `check-liveness.mjs` | Job posting liveness checker |
 | `liveness-core.mjs` | Shared liveness logic (expired signals win over generic Apply text) |
 | `reports/` | Evaluation reports (format: `{###}-{company-slug}-{YYYY-MM-DD}.md`). Blocks A-F + G (Posting Legitimacy). Header includes `**Legitimacy:** {tier}`. |
@@ -216,6 +217,7 @@ Default modes are in `modes/` (English). Additional language-specific modes are 
 | Batch processes offers | `batch` |
 | Asks about rejection patterns or wants to improve targeting | `patterns` |
 | Asks about follow-ups or application cadence | `followup` |
+| Wants resumes/cover letters/outreach for many candidates at once | `applications` |
 | Wants to update the system | `update` |
 
 ### CV Source of Truth

@@ -42,16 +42,13 @@ const PORTALS_PATH = process.env.CAREER_OPS_PORTALS || 'portals.yml';
 const SCAN_HISTORY_PATH = 'data/scan-history.tsv';
 const PIPELINE_PATH = 'data/pipeline.md';
 const APPLICATIONS_PATH = 'data/applications.md';
-const PROVIDERS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'providers');
-
-// Ensure required directories exist (fresh setup)
-mkdirSync('data', { recursive: true });
+export const PROVIDERS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'providers');
 
 const CONCURRENCY = 10;
 
 // ── Provider loading ────────────────────────────────────────────────
 
-async function loadProviders(dir) {
+export async function loadProviders(dir) {
   const providers = new Map();
   if (!existsSync(dir)) return providers;
   // Alphabetical order so detect() priority is deterministic across machines.
@@ -85,7 +82,7 @@ async function loadProviders(dir) {
 // 1. Explicit `provider:` field wins (skips detect()).
 // 2. local-parser when parser.command + script are configured (before API detect).
 // 3. Otherwise each provider's detect() runs in load order; first hit wins.
-function resolveProvider(entry, providers, { skipIds = [] } = {}) {
+export function resolveProvider(entry, providers, { skipIds = [] } = {}) {
   if (entry.provider) {
     const p = providers.get(entry.provider);
     if (!p) return { error: `unknown provider: ${entry.provider}` };
@@ -118,7 +115,7 @@ function resolveProvider(entry, providers, { skipIds = [] } = {}) {
 
 // ── Title filter ────────────────────────────────────────────────────
 
-function buildTitleFilter(titleFilter) {
+export function buildTitleFilter(titleFilter) {
   const positive = (titleFilter?.positive || []).map(k => k.toLowerCase());
   const negative = (titleFilter?.negative || []).map(k => k.toLowerCase());
 
@@ -274,7 +271,7 @@ function appendToScanHistory(offers, date, status = 'added') {
 
 // ── Parallel fetch with concurrency limit ───────────────────────────
 
-async function parallelFetch(tasks, limit) {
+export async function parallelFetch(tasks, limit) {
   const results = [];
   let i = 0;
 
@@ -375,6 +372,9 @@ function guardStatusFor(code) {
 }
 
 async function main() {
+  // Ensure required directories exist (fresh setup)
+  mkdirSync('data', { recursive: true });
+
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
   const verify = args.includes('--verify');

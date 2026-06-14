@@ -507,6 +507,65 @@ try {
   fail(`always_allow tests crashed: ${e.message}`);
 }
 
+// ── APPLICATION ENGINE (applications-core.mjs) ──────────────────
+
+console.log('\nApplication engine (multi-candidate)');
+try {
+  const core = await import('./applications-core.mjs');
+
+  // slugify + roleKey
+  if (core.slugify('Señor AI Engineer!') === 'senor-ai-engineer') pass('slugify normalizes diacritics + punctuation');
+  else fail(`slugify wrong: ${core.slugify('Señor AI Engineer!')}`);
+  if (core.roleKey({ company: 'Cohere', title: 'Senior AI Engineer' }) === 'cohere-senior-ai-engineer') pass('roleKey builds company-title key');
+  else fail(`roleKey wrong: ${core.roleKey({ company: 'Cohere', title: 'Senior AI Engineer' })}`);
+
+  // loadCandidates (map form) and normalization
+  const cands = core.loadCandidates(`candidates:\n  a-b:\n    full_name: "A B"\n    target_roles: ["Senior AI Engineer"]\n    max_roles: 99`);
+  if (cands.length === 1 && cands[0].id === 'a-b' && cands[0].full_name === 'A B') pass('loadCandidates parses the map form');
+  else fail(`loadCandidates map form wrong: ${JSON.stringify(cands)}`);
+  if (cands[0].max_roles === 25) pass('normalizeCandidate clamps max_roles to 25');
+  else fail(`max_roles clamp wrong: ${cands[0].max_roles}`);
+  if (cands[0].keywords.includes('ai') && cands[0].keywords.includes('engineer') && !cands[0].keywords.includes('senior'))
+    pass('deriveKeywords drops stopwords and splits titles');
+  else fail(`deriveKeywords wrong: ${JSON.stringify(cands[0].keywords)}`);
+
+  // scoring + ranking
+  const cand = core.normalizeCandidate('c', { full_name: 'C', target_roles: ['Senior AI Engineer'], keywords: ['llm', 'python'], max_roles: 2 });
+  const jobs = [
+    { title: 'Senior AI Engineer', url: 'https://x/1', company: 'Co', location: 'Remote' },
+    { title: 'Plumber', url: 'https://x/2', company: 'Co', location: 'Remote' },
+    { title: 'AI Engineer (LLM, Python)', url: 'https://x/3', company: 'Co', location: 'Remote' },
+  ];
+  const s1 = core.scoreJobForCandidate(jobs[0], cand);
+  const s2 = core.scoreJobForCandidate(jobs[1], cand);
+  if (s1 > s2 && s2 >= 0) pass('scoreJobForCandidate ranks a title match above an unrelated role');
+  else fail(`scoring wrong: match=${s1} unrelated=${s2}`);
+  const ranked = core.rankJobs(jobs, cand);
+  if (ranked.length === 2 && ranked.every(j => typeof j.match_score === 'number')) pass('rankJobs respects max_roles and carries match_score');
+  else fail(`rankJobs wrong: ${JSON.stringify(ranked.map(j => [j.title, j.match_score]))}`);
+  if (!ranked.some(j => j.title === 'Plumber')) pass('rankJobs drops below-threshold roles');
+  else fail('rankJobs kept an unrelated role');
+
+  // output parsing
+  const parsed = core.parseGenerationOutput('===RESUME===\nR body\n===COVER_LETTER===\nCL body\n===CONTACTO===\nhi there\n===END===');
+  if (parsed.resume === 'R body' && parsed.coverLetter === 'CL body' && parsed.contacto === 'hi there')
+    pass('parseGenerationOutput splits the three delimited sections');
+  else fail(`parseGenerationOutput wrong: ${JSON.stringify(parsed)}`);
+
+  // html→text
+  const txt = core.htmlToText('<div>Hello&nbsp;<b>World</b></div><script>bad()</script>');
+  if (txt.includes('Hello World') && !txt.includes('bad()')) pass('htmlToText strips tags/scripts and decodes entities');
+  else fail(`htmlToText wrong: ${txt}`);
+
+  // offline draft shape
+  const draft = core.localDraft({ candidate: cand, role: jobs[0], cv: '# cv' });
+  if (draft.resume && draft.coverLetter && draft.contacto && draft.contacto.length <= 300)
+    pass('localDraft returns all three artifacts with a <=300 char contacto');
+  else fail('localDraft shape wrong');
+} catch (e) {
+  fail(`application engine tests crashed: ${e.message}`);
+}
+
 // ── SUMMARY ─────────────────────────────────────────────────────
 
 console.log('\n' + '='.repeat(50));

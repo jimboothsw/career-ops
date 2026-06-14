@@ -176,9 +176,40 @@ Career-ops is a single slash command with multiple modes:
 /career-ops deep           → Deep company research
 /career-ops training       → Evaluate a course/cert
 /career-ops project        → Evaluate a portfolio project
+/career-ops applications   → Multi-candidate engine (see below)
 ```
 
 Or just paste a job URL or description directly -- career-ops auto-detects it and runs the full pipeline.
+
+### Multi-candidate application engine
+
+Beyond the single-candidate flow, career-ops ships a batch engine that takes a
+**key-value list of candidates** and outputs, per candidate, a **key-value list
+of matched roles** — each with a custom resume, cover letter, and contacto
+(outreach) message.
+
+```bash
+cp config/candidates.example.yml config/candidates.yml   # define your candidates
+cp templates/portals.example.yml portals.yml             # roles are auto-matched from these portals
+
+node generate-applications.mjs            # LLM mode (needs GEMINI_API_KEY in .env)
+node generate-applications.mjs --no-llm   # offline deterministic drafts (no key)
+node generate-applications.mjs --dry-run  # preview matching only
+```
+
+It scans the configured portals once (Greenhouse/Ashby/Lever), ranks the open
+roles against each candidate, and writes everything under `output/applications/`:
+
+```
+output/applications/
+  index.json                                  # candidate → roles → artifact paths
+  {candidate}/{company-role}/resume.md
+  {candidate}/{company-role}/cover-letter.md
+  {candidate}/{company-role}/contacto.md
+```
+
+See `modes/applications.md` for details. Generated material is always a starting
+point — a human reviews every artifact before anything is sent.
 
 ## How It Works
 
